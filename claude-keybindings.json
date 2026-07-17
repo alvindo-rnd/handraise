@@ -1,0 +1,33 @@
+{
+  "$schema": "https://www.schemastore.org/claude-code-keybindings.json",
+  "$docs": "https://code.claude.com/docs/en/keybindings",
+  "bindings": [
+    {
+      "context": "Chat",
+      "bindings": {
+        "ctrl+alt+left": "chat:modelPicker",
+        "ctrl+alt+right": "chat:modelPicker",
+        "ctrl+alt+up": "chat:modelPicker",
+        "ctrl+alt+down": "chat:modelPicker"
+      }
+    },
+    {
+      "context": "Select",
+      "bindings": {
+        "ctrl+alt+up": "select:previous",
+        "ctrl+alt+down": "select:next",
+        "ctrl+alt+left": "modelPicker:decreaseEffort",
+        "ctrl+alt+right": "modelPicker:increaseEffort"
+      }
+    },
+    {
+      "context": "ModelPicker",
+      "bindings": {
+        "ctrl+alt+up": "select:previous",
+        "ctrl+alt+down": "select:next",
+        "ctrl+alt+left": "modelPicker:decreaseEffort",
+        "ctrl+alt+right": "modelPicker:increaseEffort"
+      }
+    }
+  ]
+}

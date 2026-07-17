@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knob Status — turn your keyboard light into a status indicator</title>
+<style>
+  :root{
+    --bg:#0d0e12; --panel:#15171e; --panel2:#1b1e27; --line:#272b36;
+    --ink:#e8eaf0; --muted:#9aa0ad; --accent:#7c9cff; --accent2:#5ce1a6;
+    --warn:#ffb454; --bad:#ff6b6b; --radius:14px;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#f6f7fb; --panel:#ffffff; --panel2:#eef1f7;
+      --line:#e2e6ef; --ink:#12151c; --muted:#5b6270; --accent:#3b5bdb; --accent2:#0ca678; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:820px;margin:0 auto;padding:32px 20px 80px}
+  header{text-align:center;padding:40px 0 8px}
+  .badge{display:inline-block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--accent2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin-bottom:18px}
+  h1{font-size:clamp(28px,6vw,44px);line-height:1.1;margin:.2em 0 .3em;letter-spacing:-.02em}
+  .tag{color:var(--muted);font-size:clamp(16px,2.6vw,19px);max-width:620px;margin:0 auto}
+  .light{display:inline-flex;gap:7px;margin:26px 0 6px}
+  .dot{width:14px;height:14px;border-radius:50%;background:var(--line)}
+  .dot.on{animation:none}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px;margin:26px 0}
+  h2{font-size:20px;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+  button{font:inherit;font-weight:600;color:#fff;background:var(--accent);border:0;
+    border-radius:10px;padding:12px 20px;cursor:pointer;transition:filter .15s,transform .05s}
+  button:hover{filter:brightness(1.08)}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .out{margin-top:18px;border-top:1px solid var(--line);padding-top:18px;display:none}
+  .out.show{display:block}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:14px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .kv dt{color:var(--muted)}
+  .kv dd{margin:0;word-break:break-all}
+  .verdict{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:14px 16px;
+    margin-bottom:16px;font-weight:500;border:1px solid var(--line)}
+  .verdict .ico{font-size:20px;line-height:1}
+  .verdict.good{background:color-mix(in srgb,var(--accent2) 12%,transparent);border-color:var(--accent2)}
+  .verdict.warn{background:color-mix(in srgb,var(--warn) 12%,transparent);border-color:var(--warn)}
+  .verdict.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border-color:var(--bad)}
+  .note{font-size:13px;color:var(--muted);margin-top:14px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;
+    background:var(--panel2);padding:2px 6px;border-radius:6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:8px}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  footer{text-align:center;color:var(--muted);font-size:13px;margin-top:40px}
+  ul.tight{margin:8px 0 0;padding-left:20px}
+  ul.tight li{margin:4px 0}
+  .pill{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <span class="badge">Open source · MIT</span>
+    <h1>Your keyboard light, as a status indicator.</h1>
+    <p class="tag">Knob Status turns an RGB mechanical keyboard's backlight into a live glance-able
+      signal — pulsing while your AI agent works, breathing when it needs you, static when it's
+      your turn. Wire in builds, CI, calendar, or anything via a webhook.</p>
+    <p class="tag" style="margin-top:14px;font-size:15px">
+      Every branded keyboard has a configurator for how it <em>looks</em>. This is the first that's
+      <strong>vendor-agnostic</strong> and configures how it <strong>reacts</strong> — to your AI
+      workflow, in real time.</p>
+    <div class="light" id="hero-light" aria-hidden="true">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="dot"></span><span class="dot"></span>
+    </div>
+  </header>
+
+  <!-- ── The tester ─────────────────────────────────────────────── -->
+  <section id="tester">
+    <h2>Is your keyboard controllable? Test it in your browser.</h2>
+    <p class="sub">This checks — locally, nothing leaves your machine — whether your keyboard
+      exposes the raw-HID interface Knob Status needs. For a recognized CIDOO board it can run a
+      safe live blink. It never writes to flash, so it can't brick anything and reverts on
+      power-cycle.</p>
+
+    <div class="row">
+      <button id="btn-detect">Detect my keyboard</button>
+      <button id="btn-blink" class="ghost" disabled>Run safe blink test</button>
+      <span class="pill" id="webhid-pill"></span>
+    </div>
+
+    <div class="out" id="out">
+      <div class="verdict" id="verdict"><span class="ico"></span><span id="verdict-text"></span></div>
+      <dl class="kv" id="details"></dl>
+      <p class="note" id="note"></p>
+    </div>
+  </section>
+
+  <!-- ── How it works ───────────────────────────────────────────── -->
+  <section>
+    <h2>How it works</h2>
+    <p class="sub">Three layers. Sources emit a state, the engine aggregates across sessions,
+      and an adapter drives your keyboard.</p>
+    <div class="grid">
+      <div class="card"><h3>① Triggers</h3><p>AI CLIs (Claude Code, Gemini, Codex) via their
+        hooks, plus build/test completion, CI, and a generic local webhook you can POST anything to.</p></div>
+      <div class="card"><h3>② State engine</h3><p>Normalizes to <code>working</code> /
+        <code>ready</code> / <code>waiting</code> / <code>error</code> and aggregates across
+        parallel sessions so one finishing doesn't yank the light.</p></div>
+      <div class="card"><h3>③ Keyboard</h3><p>Volatile-only RGB over raw HID — CIDOO today,
+        VIA/QMK boards next. A menubar/sound fallback covers unsupported hardware.</p></div>
+    </div>
+  </section>
+
+  <!-- ── Not another configurator ───────────────────────────────── -->
+  <section>
+    <h2>Not another keyboard configurator</h2>
+    <p class="sub">Vendor apps let you save how your board looks. This is about how it reacts —
+      across brands.</p>
+    <div class="grid">
+      <div class="card"><h3>Vendor apps (Synapse, G Hub, VIA…)</h3>
+        <p>One brand only. Static presets — pick a color, record a macro, save a profile to the
+          board. Nothing to do with what you're working on.</p></div>
+      <div class="card" style="border-color:var(--accent)"><h3>Knob Status</h3>
+        <p>Vendor-agnostic — one tool across devices. Dynamic — the light reflects live state from
+          your AI agents, builds, and CI in real time. No presets to babysit.</p></div>
+    </div>
+  </section>
+
+  <!-- ── Supported ──────────────────────────────────────────────── -->
+  <section>
+    <h2>Hardware support</h2>
+    <ul class="tight">
+      <li><strong>CIDOO V65</strong> — fully working today (effect-based states; reverse-engineered protocol).</li>
+      <li><strong>VIA/QMK boards with raw HID enabled</strong> — standard opcodes, including true color. <span class="pill">on the roadmap</span></li>
+      <li><strong>Everything else</strong> — menubar dot / sound fallback so the product still works. <span class="pill">fallback</span></li>
+    </ul>
+    <p class="note">Not affiliated with CIDOO, Anthropic, OpenAI, or Google. "Works with" names are
+      used only to describe compatibility.</p>
+  </section>
+
+  <footer>
+    <p>Free &amp; open source under the MIT license · <a id="repo-link" href="#">GitHub</a><br>
+    Runs on <a href="https://www.hammerspoon.org/">Hammerspoon</a> and
+    <a href="https://karabiner-elements.pqrs.org/">Karabiner-Elements</a>.</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // Known controllable boards. The CIDOO V65's wired identity re-enumerates as
+  // its SinoWealth RGB controller (0x320F/0x5055) exposing the raw-HID interface.
+  const KNOWN = {
+    "0x320f:0x5055": {name:"CIDOO V65 (wired)", cidoo:true},
+    "0x245a:0x8276": {name:"CIDOO V65 (Bluetooth)", cidoo:false, bt:true},
+  };
+  // The vendor raw-HID interface Knob Status talks to (VIA-style).
+  const RAW_USAGE_PAGE = 0xFF60, RAW_USAGE = 0x61;
+
+  const $ = (id)=>document.getElementById(id);
+  const hex = (n)=>"0x"+n.toString(16).padStart(4,"0");
+  const supported = ("hid" in navigator);
+
+  let picked = null;         // the chosen HIDDevice
+  let rawCollection = false;  // does it expose the 0xFF60/0x61 interface?
+
+  // ---- boot ---------------------------------------------------------------
+  $("webhid-pill").textContent = supported ? "WebHID ready" : "WebHID not available";
+  if(!supported){
+    $("btn-detect").disabled = true;
+    showVerdict("bad","🚫",
+      "This browser doesn't support WebHID, so the in-page test can't run. "+
+      "Use Chrome, Edge, or another Chromium browser on desktop — or just install "+
+      "Knob Status and let it detect your keyboard directly.");
+  }
+
+  // Hero light demo cycle (purely decorative).
+  const dots = [...document.querySelectorAll("#hero-light .dot")];
+  let phase=0;
+  setInterval(()=>{
+    phase=(phase+1)%dots.length;
+    dots.forEach((d,i)=>d.style.background = i===phase ? "var(--accent)" : "var(--line)");
+  }, 420);
+
+  // ---- detect -------------------------------------------------------------
+  $("btn-detect").addEventListener("click", async ()=>{
+    try{
+      const filters = Object.keys(KNOWN).map(k=>{
+        const [v,p]=k.split(":");
+        return {vendorId:parseInt(v,16), productId:parseInt(p,16)};
+      });
+      // Offer known boards first; fall back to letting the user pick anything.
+      let devices = await navigator.hid.requestDevice({filters});
+      if(!devices.length){
+        devices = await navigator.hid.requestDevice({filters:[]});
+      }
+      if(!devices.length){ return; } // user cancelled
+      // A composite board (like the V65) is returned as MULTIPLE HIDDevice
+      // objects — one per interface. The plain keyboard collection is usually
+      // first; the vendor raw-HID interface we need is a separate entry. So look
+      // across all of them and prefer whichever exposes 0xFF60/0x61.
+      inspect(devices);
+    }catch(err){
+      showOut();
+      showVerdict("bad","⚠️","Couldn't open the device picker: "+err.message);
+    }
+  });
+
+  const hasRaw = (dev)=>(dev.collections||[]).some(c=>
+    c.usagePage===RAW_USAGE_PAGE && c.usage===RAW_USAGE);
+
+  function inspect(devices){
+    showOut();
+    // Prefer the interface that actually exposes the control collection; fall
+    // back to the first entry just for identifying VID/PID/name.
+    const rawDev = devices.find(hasRaw);
+    const dev = rawDev || devices[0];
+    picked = rawDev || dev;          // blink must use the raw-HID interface
+    rawCollection = !!rawDev;
+
+    const key = hex(dev.vendorId).toLowerCase()+":"+hex(dev.productId).toLowerCase();
+    const known = KNOWN[key];
+
+    // Details table.
+    const d = $("details"); d.innerHTML="";
+    addKV(d,"Product", dev.productName || "(unnamed)");
+    addKV(d,"Vendor ID", hex(dev.vendorId));
+    addKV(d,"Product ID", hex(dev.productId));
+    addKV(d,"Match", known ? known.name : "Unrecognized device");
+    addKV(d,"Raw-HID interface", rawCollection ? "0xFF60 / 0x61 present ✓" : "not exposed");
+
+    // Verdict.
+    if(known && known.bt){
+      showVerdict("warn","🔌",
+        known.name+" detected. RGB control needs the WIRED connection — the "+
+        "Bluetooth identity doesn't expose the control interface. Plug in the USB cable and test again.");
+      $("btn-blink").disabled = true;
+    } else if(known && known.cidoo && rawCollection){
+      showVerdict("good","✅",
+        known.name+" — fully supported. It exposes the control interface Knob Status uses. "+
+        "Run the safe blink test to see live control.");
+      $("btn-blink").disabled = false;
+    } else if(rawCollection){
+      showVerdict("warn","🧪",
+        "This device exposes a VIA-style raw-HID interface (0xFF60/0x61) — promising! "+
+        "It isn't a board Knob Status ships a driver for yet, but it's exactly the kind of "+
+        "VIA/QMK board on the roadmap. Consider opening an issue with this VID/PID.");
+      $("btn-blink").disabled = true;
+    } else {
+      showVerdict("bad","❌",
+        "This device doesn't expose the raw-HID control interface Knob Status needs "+
+        "(0xFF60/0x61). It likely can't be driven directly — the menubar/sound fallback would "+
+        "be your path. If it's a QMK board, its firmware may need RAW_ENABLE / VIA_ENABLE.");
+      $("btn-blink").disabled = true;
+    }
+
+    $("note").innerHTML = known && known.cidoo
+      ? "The blink test only ever changes the lighting <em>effect</em> and never sends the "+
+        "save/commit command, so nothing is written to flash. Whatever it does reverts on power-cycle."
+      : "Nothing on this page is transmitted anywhere — WebHID talks to the device locally.";
+  }
+
+  // ---- safe blink test (CIDOO protocol) -----------------------------------
+  // Mirrors cidoo_rgb.py exactly: command 0x07 + sub-opcode, 32-byte report,
+  // mandatory 0x5A 0xA5 trailer, report id 0x00. Effect only — never 0x09 (save).
+  function cidooReport(sub, ...vals){
+    const p = new Uint8Array(32);
+    p[0]=0x07; p[1]=sub;
+    vals.forEach((v,i)=>{ p[2+i]=v & 0xFF; });
+    p[30]=0x5A; p[31]=0xA5;          // mandatory trailer; no save command ever
+    return p;
+  }
+  async function sendEffect(dev, effectId){
+    // reportId 0 — the leading 0x00 in the Python write is the HID report id.
+    await dev.sendReport(0, cidooReport(0x81, effectId));
+  }
+
+  $("btn-blink").addEventListener("click", async ()=>{
+    if(!picked) return;
+    const btn = $("btn-blink");
+    btn.disabled = true;
+    try{
+      if(!picked.opened) await picked.open();
+      // breathing (5) → pulsing (3) → back to static (6). All volatile.
+      await sendEffect(picked, 5); await wait(1400);
+      await sendEffect(picked, 3); await wait(1400);
+      await sendEffect(picked, 6);
+      $("note").innerHTML = "✅ Blink test sent. If your backlight breathed, then pulsed, then "+
+        "went static — Knob Status can drive your board. (All changes were volatile; a power-cycle "+
+        "restores your saved lighting.)";
+    }catch(err){
+      $("note").textContent = "Blink failed: "+err.message+
+        " — on macOS you may need to grant Input Monitoring to the browser, or the interface may be claimed.";
+    }finally{
+      btn.disabled = false;
+    }
+  });
+
+  // ---- helpers ------------------------------------------------------------
+  function showOut(){ $("out").classList.add("show"); }
+  function showVerdict(kind, ico, text){
+    const v = $("verdict");
+    v.className = "verdict "+kind;
+    v.querySelector(".ico").textContent = ico;
+    $("verdict-text").textContent = text;
+  }
+  function addKV(dl, k, v){
+    const dt=document.createElement("dt"); dt.textContent=k;
+    const dd=document.createElement("dd"); dd.textContent=v;
+    dl.append(dt,dd);
+  }
+  const wait = (ms)=>new Promise(r=>setTimeout(r,ms));
+})();
+</script>
+</body>
+</html>

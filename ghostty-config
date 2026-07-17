@@ -1,0 +1,28 @@
+# ~/.config/ghostty/config
+
+# --- Tabs ---
+keybind = f1=goto_tab:1
+keybind = f2=goto_tab:2
+keybind = f3=goto_tab:3
+keybind = f4=goto_tab:4
+
+# --- Splits (panes within a tab) ---
+keybind = f5=goto_split:previous
+keybind = f6=goto_split:next
+keybind = page_up=goto_split:previous
+keybind = page_down=goto_split:next
+keybind = f9=goto_split:left
+keybind = f10=goto_split:down
+keybind = f11=goto_split:up
+keybind = f12=goto_split:right
+
+# --- Claude Code model/effort shortcuts ---
+# macOS terminals can't deliver cmd+opt to a TUI, so translate
+# cmd+opt+arrows into ctrl+alt+arrow escape sequences (CSI 1;7X),
+# which Claude Code binds in ~/.claude/keybindings.json.
+# (Overrides Ghostty's default cmd+opt+arrow split navigation —
+# splits are on F5/F6/F9–F12 above.)
+keybind = cmd+opt+left=text:\x1b[1;7D
+keybind = cmd+opt+right=text:\x1b[1;7C
+keybind = cmd+opt+up=text:\x1b[1;7A
+keybind = cmd+opt+down=text:\x1b[1;7B
