@@ -1,4 +1,4 @@
-# Contributing to Knob Status
+# Contributing to Handraise
 
 Thanks for helping. The whole point of this project being open source is that **the two things that
 make it valuable — the list of supported keyboards and the list of triggers — grow through

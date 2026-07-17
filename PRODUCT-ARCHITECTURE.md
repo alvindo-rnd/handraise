@@ -1,4 +1,4 @@
-# Knob Status — Architecture & Roadmap
+# Handraise — Architecture & Roadmap
 
 > An **open-source (MIT)** programmable status-light platform for RGB keyboards. AI-coding-tool
 > status is the flagship use case; a generic webhook/CLI trigger makes it a platform, not a fixed
@@ -38,20 +38,20 @@ shared substrate; any single hook or board driver is an easy community contribut
 ### How this differs from existing keyboard configurators (the positioning)
 Keyboard configuration software is not new — nearly every branded board ships one (Razer Synapse,
 Logitech G Hub, SteelSeries GG, CIDOO's own app) and the open-firmware world has VIA / Vial for
-QMK boards. Knob Status is **not "another configurator."** It's different on two axes at once:
+QMK boards. Handraise is **not "another configurator."** It's different on two axes at once:
 
 1. **Vendor-agnostic, not siloed.** Every existing tool is locked to one manufacturer's hardware —
-   Synapse only drives Razer, G Hub only Logitech, CIDOO's app only CIDOO. Knob Status is *one tool
+   Synapse only drives Razer, G Hub only Logitech, CIDOO's app only CIDOO. Handraise is *one tool
    across devices* (CIDOO today, VIA/QMK next, more via community adapters), the way OpenRGB is for
    static RGB — but focused on *status*, not scenes.
 2. **Dynamic & AI-workflow-native, not static personalization.** Existing configurators are about
-   *presets you save to the board* — pick a color, record a macro, store a profile. Knob Status is
+   *presets you save to the board* — pick a color, record a macro, store a profile. Handraise is
    about *live state the board reflects in real time*: your AI agent working / waiting / done, a
    build passing, CI failing, a meeting starting. **No vendor configurator integrates with AI
    coding workflows at all** — that category doesn't exist yet, and the research found no product
    filling it.
 
-One-line version: *existing tools configure how your keyboard looks; Knob Status configures how it
+One-line version: *existing tools configure how your keyboard looks; Handraise configures how it
 reacts to what you and your agents are doing — across brands, not just one.*
 
 ### Confirmed v1 scope
@@ -377,4 +377,4 @@ plumbing — separate product line).
 - **Daemon runtime:** Python (reuse proven code) vs Go/Swift — *decided by the Phase 0 packaging spike*, not by preference.
 - **`attention` vs `waiting`:** separate states or collapse for v1.
 - **Vial boards:** support via their self-describing protocol, or exclude and document.
-- **Repo name / org:** the product name ("Knob Status" is a placeholder) and whether it lives under a personal account or a dedicated org (matters for community perception + bus factor).
+- **Repo name / org:** the product name ("Handraise" is a placeholder) and whether it lives under a personal account or a dedicated org (matters for community perception + bus factor).

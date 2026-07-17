@@ -1,9 +1,10 @@
-# Knob Status
+# Handraise
 
 **A vendor-agnostic, AI-workflow-native status light for RGB keyboards.**
+*Your keyboard raises its hand when your agent needs you.*
 
 Every branded keyboard ships a configurator for how it *looks* (Razer Synapse, Logitech G Hub,
-VIA/Vial…). Knob Status is the first that's **vendor-agnostic** and configures how your keyboard
+VIA/Vial…). Handraise is the first that's **vendor-agnostic** and configures how your keyboard
 *reacts* — turning its backlight into a live, glance-able status indicator:
 
 - 🟣 **pulsing** while your AI agent is working
@@ -12,7 +13,7 @@ VIA/Vial…). Knob Status is the first that's **vendor-agnostic** and configures
 
 …and you can wire in builds, tests, CI, calendar, or literally anything else via a local webhook.
 
-> **In one line:** existing tools configure how your keyboard *looks*; Knob Status configures how
+> **In one line:** existing tools configure how your keyboard *looks*; Handraise configures how
 > it *reacts* to what you and your agents are doing — across brands, not just one.
 
 macOS today. Free and open source (MIT).

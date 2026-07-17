@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Knob Status — turn your keyboard light into a status indicator</title>
+<title>Handraise — turn your keyboard light into a status indicator</title>
 <style>
   :root{
     --bg:#0d0e12; --panel:#15171e; --panel2:#1b1e27; --line:#272b36;
@@ -70,8 +70,8 @@
 
   <header>
     <span class="badge">Open source · MIT</span>
-    <h1>Your keyboard light, as a status indicator.</h1>
-    <p class="tag">Knob Status turns an RGB mechanical keyboard's backlight into a live glance-able
+    <h1>Your keyboard raises its hand when your agent needs you.</h1>
+    <p class="tag">Handraise turns an RGB mechanical keyboard's backlight into a live glance-able
       signal — pulsing while your AI agent works, breathing when it needs you, static when it's
       your turn. Wire in builds, CI, calendar, or anything via a webhook.</p>
     <p class="tag" style="margin-top:14px;font-size:15px">
@@ -88,7 +88,7 @@
   <section id="tester">
     <h2>Is your keyboard controllable? Test it in your browser.</h2>
     <p class="sub">This checks — locally, nothing leaves your machine — whether your keyboard
-      exposes the raw-HID interface Knob Status needs. For a recognized CIDOO board it can run a
+      exposes the raw-HID interface Handraise needs. For a recognized CIDOO board it can run a
       safe live blink. It never writes to flash, so it can't brick anything and reverts on
       power-cycle.</p>
 
@@ -130,7 +130,7 @@
       <div class="card"><h3>Vendor apps (Synapse, G Hub, VIA…)</h3>
         <p>One brand only. Static presets — pick a color, record a macro, save a profile to the
           board. Nothing to do with what you're working on.</p></div>
-      <div class="card" style="border-color:var(--accent)"><h3>Knob Status</h3>
+      <div class="card" style="border-color:var(--accent)"><h3>Handraise</h3>
         <p>Vendor-agnostic — one tool across devices. Dynamic — the light reflects live state from
           your AI agents, builds, and CI in real time. No presets to babysit.</p></div>
     </div>
@@ -166,7 +166,7 @@
     "0x320f:0x5055": {name:"CIDOO V65 (wired)", cidoo:true},
     "0x245a:0x8276": {name:"CIDOO V65 (Bluetooth)", cidoo:false, bt:true},
   };
-  // The vendor raw-HID interface Knob Status talks to (VIA-style).
+  // The vendor raw-HID interface Handraise talks to (VIA-style).
   const RAW_USAGE_PAGE = 0xFF60, RAW_USAGE = 0x61;
 
   const $ = (id)=>document.getElementById(id);
@@ -183,7 +183,7 @@
     showVerdict("bad","🚫",
       "This browser doesn't support WebHID, so the in-page test can't run. "+
       "Use Chrome, Edge, or another Chromium browser on desktop — or just install "+
-      "Knob Status and let it detect your keyboard directly.");
+      "Handraise and let it detect your keyboard directly.");
   }
 
   // Hero light demo cycle (purely decorative).
@@ -249,18 +249,18 @@
       $("btn-blink").disabled = true;
     } else if(known && known.cidoo && rawCollection){
       showVerdict("good","✅",
-        known.name+" — fully supported. It exposes the control interface Knob Status uses. "+
+        known.name+" — fully supported. It exposes the control interface Handraise uses. "+
         "Run the safe blink test to see live control.");
       $("btn-blink").disabled = false;
     } else if(rawCollection){
       showVerdict("warn","🧪",
         "This device exposes a VIA-style raw-HID interface (0xFF60/0x61) — promising! "+
-        "It isn't a board Knob Status ships a driver for yet, but it's exactly the kind of "+
+        "It isn't a board Handraise ships a driver for yet, but it's exactly the kind of "+
         "VIA/QMK board on the roadmap. Consider opening an issue with this VID/PID.");
       $("btn-blink").disabled = true;
     } else {
       showVerdict("bad","❌",
-        "This device doesn't expose the raw-HID control interface Knob Status needs "+
+        "This device doesn't expose the raw-HID control interface Handraise needs "+
         "(0xFF60/0x61). It likely can't be driven directly — the menubar/sound fallback would "+
         "be your path. If it's a QMK board, its firmware may need RAW_ENABLE / VIA_ENABLE.");
       $("btn-blink").disabled = true;
@@ -298,7 +298,7 @@
       await sendEffect(picked, 3); await wait(1400);
       await sendEffect(picked, 6);
       $("note").innerHTML = "✅ Blink test sent. If your backlight breathed, then pulsed, then "+
-        "went static — Knob Status can drive your board. (All changes were volatile; a power-cycle "+
+        "went static — Handraise can drive your board. (All changes were volatile; a power-cycle "+
         "restores your saved lighting.)";
     }catch(err){
       $("note").textContent = "Blink failed: "+err.message+
