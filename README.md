@@ -23,7 +23,7 @@ macOS today. Free and open source (MIT).
 ## Try it in your browser first
 
 Before installing anything, check whether your keyboard is controllable — locally, nothing leaves
-your machine — at the **[connection tester](https://YOUR-GITHUB-PAGES-URL/)** (`docs/index.html`).
+your machine — at the **[connection tester](https://alvindo-rnd.github.io/handraise/)** (`docs/index.html`).
 It detects your board, verifies it exposes the raw-HID control interface, and for a recognized
 CIDOO can run a **safe live blink** (effect-only, never writes to flash, reverts on power-cycle).
 
